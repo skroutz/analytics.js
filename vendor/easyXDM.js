@@ -461,12 +461,13 @@ function createFrame(config){
     }
     
     // HACK: IE cannot have the src attribute set when the frame is appended
-    //       into the container, so we set it to "javascript:false" as a
-    //       placeholder for now.  If we left the src undefined, it would
-    //       instead default to "about:blank", which causes SSL mixed-content
-    //       warnings in IE6 when on an SSL parent page.
+    //       into the container, so we set it to "about:blank" as a
+    //       placeholder for now. easyXDM used "javascript:false" here to
+    //       avoid an SSL mixed-content warning in IE6, but a javascript: URL
+    //       counts as inline script under a Content-Security-Policy without
+    //       'unsafe-inline', so the browser blocks it and logs an error.
     var src = config.props.src;
-    config.props.src = "javascript:false";
+    config.props.src = "about:blank";
     
     // transfer properties to the frame
     apply(frame, config.props);
@@ -480,7 +481,7 @@ function createFrame(config){
     }
     
     // set the frame URL to the proper value (we previously set it to
-    // "javascript:false" to work around the IE issue mentioned above)
+    // "about:blank" to work around the IE issue mentioned above)
     if(config.usePost) {
         var form = config.container.appendChild(document.createElement('form')), input;
         form.target = frame.name;
